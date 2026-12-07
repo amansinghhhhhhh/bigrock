@@ -9,6 +9,7 @@ import {
   normalizeIndianMobile,
   submitRegistration,
 } from "@/lib/registration";
+import { trackMetaLead } from "@/lib/meta-pixel";
 import { useApp } from "@/components/Providers";
 import Icon from "@/components/ui/Icon";
 
@@ -77,6 +78,7 @@ export default function AuthModal({ open }: { open: boolean }) {
 
     try {
       await submitRegistration({ name, mobile });
+      trackMetaLead();
       setName("");
       setMobile("");
       setConsent(false);
