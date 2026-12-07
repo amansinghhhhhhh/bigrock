@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { searchPool } from "@/lib/data";
 import { asset } from "@/lib/helpers";
 import { useApp } from "@/components/Providers";
 import Icon from "@/components/ui/Icon";
 
 export default function SearchModal({ open }: { open: boolean }) {
-  const { closeModals, openAuth, showToast } = useApp();
+  const { closeModals } = useApp();
   const [term, setTerm] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -24,15 +25,6 @@ export default function SearchModal({ open }: { open: boolean }) {
       .filter((game) => !query || game.title.toLowerCase().includes(query))
       .slice(0, query ? 8 : 6);
   }, [term]);
-
-  const chooseGame = (title: string) => {
-    closeModals();
-    openAuth("signup");
-    window.setTimeout(
-      () => showToast(`${title} is ready on the floor. Create an account to play.`),
-      120,
-    );
-  };
 
   return (
     <div
@@ -71,14 +63,11 @@ export default function SearchModal({ open }: { open: boolean }) {
             </div>
           ) : (
             matches.map((game) => (
-              <a
+              <Link
                 key={`${game.title}-${game.image}`}
                 className="search-result"
-                href="#"
-                onClick={(event) => {
-                  event.preventDefault();
-                  chooseGame(game.title);
-                }}
+                href="/register/"
+                onClick={closeModals}
               >
                 <img
                   src={asset(game.image)}
@@ -97,7 +86,7 @@ export default function SearchModal({ open }: { open: boolean }) {
                 <span className="res-arrow">
                   <Icon name="arrow-right" />
                 </span>
-              </a>
+              </Link>
             ))
           )}
         </div>

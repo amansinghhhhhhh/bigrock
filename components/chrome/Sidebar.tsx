@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useApp } from "@/components/Providers";
 import Icon from "@/components/ui/Icon";
 import { site } from "@/lib/data";
-import { asset, resolveHref } from "@/lib/helpers";
+import { asset, hashHref, resolveHref } from "@/lib/helpers";
 
 export default function Sidebar() {
   const { sidebarOpen, closeSidebar, theme, setTheme } = useApp();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [openGroup, setOpenGroup] = useState<number | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [activeSection, setActiveSection] = useState("top");
@@ -18,13 +21,17 @@ export default function Sidebar() {
 
     const updateActive = () => {
       const links = Array.from(
-        sidebarRef.current?.querySelectorAll<HTMLAnchorElement>('.side-link[href^="#"]') ?? [],
+        sidebarRef.current?.querySelectorAll<HTMLAnchorElement>('.side-link[href*="#"]') ?? [],
       );
       const sections = links
-        .map((link) => ({
-          href: link.getAttribute("href") ?? "",
-          target: document.querySelector<HTMLElement>(link.getAttribute("href") ?? ""),
-        }))
+        .map((link) => {
+          const href = link.getAttribute("href") ?? "";
+          const hash = href.includes("#") ? href.slice(href.indexOf("#")) : "";
+          return {
+            href: hash,
+            target: hash ? document.querySelector<HTMLElement>(hash) : null,
+          };
+        })
         .filter((item) => item.target && item.target.id !== "top")
         .sort(
           (a, b) =>
@@ -76,7 +83,7 @@ export default function Sidebar() {
   };
 
   const isActive = (href?: string): boolean => {
-    if (!href) return false;
+    if (!href || !isHome) return false;
     if (activeSection === "top") return href === "#top";
     return href === `#${activeSection}`;
   };
@@ -100,7 +107,7 @@ export default function Sidebar() {
       ref={sidebarRef}
     >
       <div className="side-mobile-head">
-        <a className="brand" href="#top" aria-label={`${site.brand.name} home`}>
+        <a className="brand" href="/#top" aria-label={`${site.brand.name} home`}>
           <img
             className="brand-logo"
             src={asset(site.brand.logo)}
@@ -184,7 +191,7 @@ export default function Sidebar() {
       <nav className="side-nav side-nav--home" aria-label="Quick links">
         <a
           className={`side-link${linkActive(site.sidebar.home.href) ? " active" : ""}`}
-          href={site.sidebar.home.href}
+          href={hashHref(site.sidebar.home.href)}
           title={site.sidebar.home.label}
           onClick={() => {
             if (window.innerWidth <= 1100) closeSidebar();

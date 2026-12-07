@@ -13,6 +13,7 @@ import MobileCta from "@/components/chrome/MobileCta";
 import Modals from "@/components/modals/Modals";
 import Toast from "@/components/Toast";
 import GlobalEffects from "@/components/GlobalEffects";
+import MetaPageView from "@/components/MetaPageView";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -131,6 +132,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           />
         </noscript>
         <Providers>
+          <MetaPageView />
           <a className="skip-link" href="#main">
             Skip to content
           </a>

@@ -11,7 +11,7 @@ export default function Footer() {
       <div className="footer-inner">
         <div className="footer-grid">
           <div className="footer-brand">
-            <a className="brand" href="#top" aria-label={`${site.brand.name} home`}>
+            <a className="brand" href="/#top" aria-label={`${site.brand.name} home`}>
               <img
                 className="brand-logo"
                 src={asset(site.brand.logo)}

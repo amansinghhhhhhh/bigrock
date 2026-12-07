@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useApp } from "@/components/Providers";
 import Icon from "@/components/ui/Icon";
-import { asset } from "@/lib/helpers";
+import { asset, hashHref } from "@/lib/helpers";
 import { site } from "@/lib/data";
 
 export default function Header() {
-  const { theme, toggleTheme, toggleSidebar, openSearch, openAuth, sidebarOpen } = useApp();
+  const { theme, toggleTheme, toggleSidebar, openSearch, sidebarOpen } = useApp();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [openSub, setOpenSub] = useState<number | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
 
@@ -45,7 +49,7 @@ export default function Header() {
         >
           <Icon name="menu" />
         </button>
-        <a className="brand" href="#top" aria-label={`${site.brand.name} home`}>
+        <a className="brand" href="/#top" aria-label={`${site.brand.name} home`}>
           <img
             className="brand-logo"
             src={asset(site.brand.logo)}
@@ -69,7 +73,7 @@ export default function Header() {
                   key={`${item.label}-${index}`}
                   className={[
                     "nav-menu__item",
-                    item.active ? "is-active" : "",
+                    isHome && item.active ? "is-active" : "",
                     hasSub ? "has-sub" : "",
                     hasSub && openSub === index ? "open" : "",
                   ]
@@ -77,9 +81,9 @@ export default function Header() {
                     .join(" ")}
                 >
                   <a
-                    className={item.active ? "active" : undefined}
-                    href={item.href}
-                    aria-current={item.active ? "page" : undefined}
+                    className={isHome && item.active ? "active" : undefined}
+                    href={hashHref(item.href)}
+                    aria-current={isHome && item.active ? "page" : undefined}
                   >
                     {item.label}
                   </a>
@@ -101,7 +105,7 @@ export default function Header() {
                       <ul className="nav-submenu" id={`mainSub-${index}`}>
                         {item.sub?.map((sub) => (
                           <li key={sub.label}>
-                            <a href={sub.href} onClick={() => setOpenSub(null)}>
+                            <a href={hashHref(sub.href)} onClick={() => setOpenSub(null)}>
                               {sub.label}
                             </a>
                           </li>
@@ -134,9 +138,13 @@ export default function Header() {
             <Icon name="moon" className="ico theme-moon" />
             <Icon name="sun" className="ico theme-sun" />
           </button>
-          <button className="btn btn-ghost login" data-auth="signup" onClick={() => openAuth("signup")}>
+          <Link
+            className="btn btn-ghost login"
+            href="/register/"
+            aria-current={pathname.startsWith("/register") ? "page" : undefined}
+          >
             {site.header.loginLabel}
-          </button>
+          </Link>
           <a
             className="btn btn-gold header-wa"
             href={site.contact.whatsapp}

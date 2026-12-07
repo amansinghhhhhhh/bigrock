@@ -10,11 +10,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname } from "next/navigation";
 import { site } from "@/lib/data";
 import type { Theme } from "@/lib/types";
 
 type ModalName = "auth" | "search" | "support" | null;
-type AuthMode = "login" | "signup";
 
 const autoAuthDelay = 4000;
 
@@ -27,8 +27,6 @@ interface AppContextValue {
   closeSidebar: () => void;
   toggleSidebar: () => void;
   modal: ModalName;
-  authMode: AuthMode;
-  openAuth: (mode?: AuthMode) => void;
   openSearch: () => void;
   openSupport: () => void;
   closeModals: () => void;
@@ -46,10 +44,10 @@ export function useApp(): AppContextValue {
 }
 
 export default function Providers({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [theme, setThemeState] = useState<Theme>("dark");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [modal, setModal] = useState<ModalName>(null);
-  const [authMode, setAuthMode] = useState<AuthMode>("signup");
   const [toastMessage, setToastMessage] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -98,22 +96,16 @@ export default function Providers({ children }: { children: ReactNode }) {
 
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
 
-  const openAuth = useCallback((mode: AuthMode = "signup") => {
-    setAuthMode(mode);
-    setSidebarOpen(false);
-    setModal("auth");
-  }, []);
-
   useEffect(() => {
+    if (pathname !== "/") return;
     const timer = window.setTimeout(() => {
       if (modalRef.current !== null) return;
-      setAuthMode("signup");
       setSidebarOpen(false);
       setModal("auth");
     }, autoAuthDelay);
 
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [pathname]);
 
   const openSearch = useCallback(() => {
     setSidebarOpen(false);
@@ -136,13 +128,6 @@ export default function Providers({ children }: { children: ReactNode }) {
       const target = event.target as Element | null;
       if (!target) return;
 
-      const authTrigger = target.closest("[data-auth]");
-      if (authTrigger) {
-        event.preventDefault();
-        openAuth(authTrigger.getAttribute("data-auth") === "login" ? "login" : "signup");
-        return;
-      }
-
       const supportTrigger = target.closest("[data-support]");
       if (supportTrigger) {
         event.preventDefault();
@@ -159,7 +144,7 @@ export default function Providers({ children }: { children: ReactNode }) {
 
     document.addEventListener("click", onDocumentClick);
     return () => document.removeEventListener("click", onDocumentClick);
-  }, [openAuth, openSupport, showToast]);
+  }, [openSupport, showToast]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -199,8 +184,6 @@ export default function Providers({ children }: { children: ReactNode }) {
       closeSidebar,
       toggleSidebar: () => setSidebarOpen((open) => !open),
       modal,
-      authMode,
-      openAuth,
       openSearch,
       openSupport,
       closeModals,
@@ -215,8 +198,6 @@ export default function Providers({ children }: { children: ReactNode }) {
       sidebarOpen,
       closeSidebar,
       modal,
-      authMode,
-      openAuth,
       openSearch,
       openSupport,
       closeModals,

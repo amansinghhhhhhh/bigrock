@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { matches, sections } from "@/lib/data";
 import type { Match } from "@/lib/types";
 import { asset } from "@/lib/helpers";
@@ -45,22 +46,20 @@ function Pair({ label, price }: { label: string; price?: string }) {
 
   return (
     <div className="odds-pair" data-base={price}>
-      <button
-        type="button"
+      <Link
         className="odds-cell odds-back"
-        data-auth="signup"
+        href="/register/"
         aria-label={`Back ${label}`}
       >
         {fmt2(parseFloat(price))}
-      </button>
-      <button
-        type="button"
+      </Link>
+      <Link
         className="odds-cell odds-lay"
-        data-auth="signup"
+        href="/register/"
         aria-label={`Lay ${label}`}
       >
         {fmt2(parseFloat(price) + 0.06)}
-      </button>
+      </Link>
     </div>
   );
 }
@@ -127,9 +126,9 @@ export default function InplayOdds() {
         if (!Number.isFinite(base)) return;
         const back = jitter(base);
         const lay = Math.min(99, round2(back + 0.02 + Math.random() * 0.08));
-        const buttons = pair.querySelectorAll<HTMLButtonElement>("button.odds-cell");
-        if (buttons[0]) buttons[0].textContent = fmt2(back);
-        if (buttons[1]) buttons[1].textContent = fmt2(lay);
+        const cells = pair.querySelectorAll<HTMLAnchorElement>("a.odds-cell");
+        if (cells[0]) cells[0].textContent = fmt2(back);
+        if (cells[1]) cells[1].textContent = fmt2(lay);
       });
     };
 

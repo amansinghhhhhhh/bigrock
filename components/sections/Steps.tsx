@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { sections, steps } from "@/lib/data";
 import Icon from "@/components/ui/Icon";
 import SectionHead from "./SectionHead";
@@ -18,9 +19,9 @@ export default function Steps() {
         ))}
       </div>
       <div className="steps-cta">
-        <a className="btn btn-gold" href="#join" data-auth="signup">
+        <Link className="btn btn-gold" href="/register/">
           {sections.steps.cta} <Icon name="arrow-right" />
-        </a>
+        </Link>
       </div>
     </section>
   );

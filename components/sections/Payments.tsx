@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { payments, sections, site } from "@/lib/data";
 import { asset } from "@/lib/helpers";
 import Icon from "@/components/ui/Icon";
@@ -20,9 +21,9 @@ export default function Payments() {
             <Icon name="whatsapp" />
             {sections.payments.whatsapp}
           </a>
-          <a className="btn btn-ghost" href="#join" data-auth="signup">
+          <Link className="btn btn-ghost" href="/register/">
             {sections.payments.cta}
-          </a>
+          </Link>
         </div>
         <div className="pay-grid">
           {payments.map((payment) => (

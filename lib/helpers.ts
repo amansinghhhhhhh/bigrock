@@ -7,11 +7,16 @@ export const asset = (path?: string): string => {
   return encodeURI(path.startsWith("/") ? path : `/${path}`);
 };
 
+export const hashHref = (href?: string): string => {
+  if (!href) return "#";
+  return href.startsWith("#") ? `/${href}` : href;
+};
+
 export const resolveHref = (link: {
   href?: string;
   hrefKey?: ContactKey;
 }): string => {
-  if (link.href) return link.href;
+  if (link.href) return hashHref(link.href);
   if (link.hrefKey) return site.contact[link.hrefKey];
   return "#";
 };
