@@ -14,7 +14,7 @@ export default function RegisterPage() {
       <div className="register-card">
         <div className="register-visual">
           <img
-            src={asset("Form Image/01.png")}
+            src={asset("Form Image/banner.jpeg")}
             alt="Big Rock welcome offer"
             width={1092}
             height={1441}

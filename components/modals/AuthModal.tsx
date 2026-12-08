@@ -41,7 +41,7 @@ export default function AuthModal({ open }: { open: boolean }) {
           <aside className="auth-aside">
             <img
               className="auth-aside-art"
-              src={asset("Form Image/01.png")}
+              src={asset("Form Image/banner.jpeg")}
               alt="Big Rock welcome offer"
               width={1092}
               height={1441}
