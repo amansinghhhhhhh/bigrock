@@ -18,7 +18,7 @@ function sanitizeName(value: string): string {
   return value.replace(nameInvalidPattern, "").replace(/\s{2,}/g, " ").slice(0, 80);
 }
 
-export default function RegistrationForm({ onSuccess }: { onSuccess?: () => void }) {
+export default function RegistrationForm({ onSuccess }: { onSuccess: () => void }) {
   const uid = useId().replace(/:/g, "");
   const nameId = `register-name-${uid}`;
   const mobileId = `register-mobile-${uid}`;
@@ -32,7 +32,6 @@ export default function RegistrationForm({ onSuccess }: { onSuccess?: () => void
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [sending, setSending] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
 
   const clearError = (field: "name" | "mobile" | "consent") => {
     setErrors((previous) => {
@@ -75,8 +74,7 @@ export default function RegistrationForm({ onSuccess }: { onSuccess?: () => void
       setName("");
       setMobile("");
       setConsent(false);
-      if (onSuccess) onSuccess();
-      else setSubmitted(true);
+      onSuccess();
     } catch (error) {
       const message =
         error instanceof RegistrationError && error.code === "not_configured"
@@ -87,50 +85,6 @@ export default function RegistrationForm({ onSuccess }: { onSuccess?: () => void
       setSending(false);
     }
   };
-
-  if (submitted) {
-    return (
-      <div className="register-success" role="status">
-        <span className="register-success-icon">
-          <Icon name="check" />
-        </span>
-        <h2>Registration received.</h2>
-        <p>
-          Thanks! Your details are in. For an instant ID, contact our team on WhatsApp or join
-          Telegram.
-        </p>
-        <div className="social-row social-row--contact">
-          <a
-            className="social-btn social-btn-wa"
-            href={site.contact.whatsapp}
-            data-contact="whatsapp"
-            target="_blank"
-            rel="noopener"
-          >
-            <Icon name="whatsapp" />
-            WhatsApp Now
-          </a>
-          <a
-            className="social-btn social-btn-tg"
-            href={site.contact.telegram}
-            data-contact="telegram"
-            target="_blank"
-            rel="noopener"
-          >
-            <Icon name="telegram" />
-            Join Telegram
-          </a>
-        </div>
-        <button
-          className="btn btn-ghost btn-block register-again"
-          type="button"
-          onClick={() => setSubmitted(false)}
-        >
-          Register another number
-        </button>
-      </div>
-    );
-  }
 
   return (
     <>

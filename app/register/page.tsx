@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { asset } from "@/lib/helpers";
-import RegistrationForm from "@/components/registration/RegistrationForm";
+import RegisterPageForm from "@/components/registration/RegisterPageForm";
 
 export const metadata: Metadata = {
   title: "Register — Big Rock Exchange",
@@ -27,7 +27,7 @@ export default function RegisterPage() {
           <p className="register-sub">
             Join in 30 seconds. Add your details below and our team will help you get started.
           </p>
-          <RegistrationForm />
+          <RegisterPageForm />
         </div>
       </div>
     </section>
